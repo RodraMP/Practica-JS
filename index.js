@@ -2,41 +2,76 @@ function verificarRespuesta(respuestaUsuario, respuestaCorrecta) {
     return respuestaUsuario.toLowerCase().trim() === respuestaCorrecta.toLowerCase()
 }
 
-function mostrarResultado(puntaje, totalPreguntas) {
-    alert(`Tu puntaje final fue ${puntaje} de ${totalPreguntas}`);
-
-    if (puntaje === totalPreguntas) {
-        alert ("Puntaje PERFECTO!");
-    } else if (puntaje >= totalPreguntas / 2) {
-        alert ("Nada mal, se puede mejorar.");
-    } else {
-        alert ("Hay que estudiar un poco mas!");
-    }
-}
-
 const preguntas = [
-    { pregunta: "Cual es la capital de Argentina?", respuesta: "Buenos Aires"},
-    { pregunta: "Cual es la capital de Uruguay?", respuesta: "Montevideo"},
-    { pregunta: "Cual es la capital de Canada?", respuesta: "Otawwa"},
-    { pregunta: "Cual es la capital de Panama?", respuesta: "Panama"},
-    { pregunta: "Cual es la capital de Bolivia?", respuesta: "Sucre"},
+    { pregunta: "Cual es la capital de Argentina?", respuesta: "Buenos Aires" },
+    { pregunta: "Cual es la capital de Uruguay?", respuesta: "Montevideo" },
+    { pregunta: "Cual es la capital de Canada?", respuesta: "Otawwa" },
+    { pregunta: "Cual es la capital de Panama?", respuesta: "Panama" },
+    { pregunta: "Cual es la capital de Bolivia?", respuesta: "Sucre" },
 ];
+
 
 let puntaje = 0;
 
-alert ("Bienvenido al Cuestionario 'Capitales de America'");
+const puntajeAct = document.getElementById("puntajeActual");
+const puntajeGuardado = document.getElementById("puntajeGuardado");
+const ultimoPuntaje = localStorage.getItem("puntaje");
+if (ultimoPuntaje) {
+    puntajeGuardado.textContent = `Último puntaje guardado: ${ultimoPuntaje} puntos.`;
+}
+puntajeAct.textContent = `Puntaje actual: ${puntaje}`;
 
-for (let i=0; i < preguntas.length; i++) {
-    const respuestaUsuario = prompt (preguntas[i].pregunta);
 
-    if (verificarRespuesta (respuestaUsuario, preguntas[i].respuesta)) {
-        alert ("Respuesta correcta!");
-        puntaje ++;
-    } else {
-        alert (`Incorrecto. La respuesta correcta es: ${preguntas[i].respuesta}`);
-    }
+
+function mostrarPreguntas() {
+    const contenedor = document.getElementById("contenedor");
+    contenedor.innerHTML = "";
+
+    preguntas.forEach((item, index) => {
+        const div = document.createElement("div");
+        div.className = "pregunta";
+
+        const titulo = document.createElement("h3");
+        titulo.textContent = item.pregunta;
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.id = `respuesta-${index}`;
+
+        const boton = document.createElement("button");
+        boton.textContent = "Responder";
+
+        const feedback = document.createElement("p");
+        feedback.className = "feedback";
+
+        boton.addEventListener("click", () => {
+            const respuestaUsuario = input.value;
+
+            if (verificarRespuesta(respuestaUsuario, item.respuesta)) {
+                feedback.textContent = "¡Respuesta correcta!";
+                feedback.classList.add("correcto");
+                feedback.classList.remove("incorrecto");
+                puntaje++;
+            } else {
+                feedback.textContent = `¡Incorrecto! La respuesta era: ${item.respuesta}`;
+                feedback.classList.add("incorrecto");
+                feedback.classList.remove("correcto");
+            }
+
+            puntajeAct.textContent = `Puntaje actual: ${puntaje}`;
+            localStorage.setItem("puntaje", puntaje);
+
+
+            input.disabled = true;
+            boton.disabled = true;
+        });
+
+        div.appendChild(titulo);
+        div.appendChild(input);
+        div.appendChild(boton);
+        div.appendChild(feedback);
+        contenedor.appendChild(div);
+    });
 }
 
-mostrarResultado (puntaje, preguntas.length);
-
-console.log(`El usuario obtuvo ${puntaje} de ${preguntas.length} puntos.`);
+mostrarPreguntas();
